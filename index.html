@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Spinner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .wheel-container {
+            border: 3px solid #e2e8f0;
+            background-color: #f8fafc;
+            overflow: hidden;
+            height: 120px; /* Fixed height for the scrolling effect */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .wheel-item {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            transition: all 0.1s ease-in-out;
+        }
+        .spin-button {
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .spin-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-4xl mx-auto p-4 md:p-8 bg-white rounded-2xl shadow-lg">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-slate-800 mb-8">
+            Vocabulary Spinner
+        </h1>
+
+        <!-- Spinner wheels section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <!-- Wheel 1: Subject -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-xl font-semibold text-slate-600 mb-3">Subject</h2>
+                <div id="wheel1" class="wheel-container w-full rounded-xl">
+                    <div id="wheel1-item" class="wheel-item">Start</div>
+                </div>
+            </div>
+
+            <!-- Wheel 2: Sentence Type -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-xl font-semibold text-slate-600 mb-3">Sentence Type</h2>
+                <div id="wheel2" class="wheel-container w-full rounded-xl">
+                    <div id="wheel2-item" class="wheel-item">...</div>
+                </div>
+            </div>
+
+            <!-- Wheel 3: Verb -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-xl font-semibold text-slate-600 mb-3">Verb</h2>
+                <div id="wheel3" class="wheel-container w-full rounded-xl">
+                    <div id="wheel3-item" class="wheel-item">Go!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spin Button -->
+        <div class="text-center">
+            <button id="spin-btn" class="spin-button bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full text-xl shadow-md focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Spin
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Data for the wheels ---
+        const subjects = ['I', 'You', 'We', 'They', 'He', 'She', 'My ...', 'His ...', 'Her ...', 'Their ...', 'Our ...'];
+        const types = ['✔️', '❌', '❓'];
+        const verbs = ['drive', 'dance', 'type', 'swim', 'sing', 'catch', 'throw', 'paint', 'sleep', 'remember', 'use', 'read', 'play'];
+
+        // --- Get HTML elements ---
+        const wheel1Item = document.getElementById('wheel1-item');
+        const wheel2Item = document.getElementById('wheel2-item');
+        const wheel3Item = document.getElementById('wheel3-item');
+        const spinBtn = document.getElementById('spin-btn');
+
+        // --- Main spin function ---
+        function spin() {
+            // Disable the button to prevent multiple clicks
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'Spinning...';
+            spinBtn.classList.add('bg-gray-500', 'cursor-not-allowed');
+            spinBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+
+            const spinDuration = 1500; // Spin duration: 1.5 seconds
+            const spinIntervalTime = 50; // Update frequency for the animation effect
+
+            // Function to create the spinning animation for a single wheel
+            const createSpin = (element, dataArray) => {
+                const interval = setInterval(() => {
+                    const randomIndex = Math.floor(Math.random() * dataArray.length);
+                    element.textContent = dataArray[randomIndex];
+                }, spinIntervalTime);
+                return interval;
+            };
+
+            // Start spinning all three wheels
+            const interval1 = createSpin(wheel1Item, subjects);
+            const interval2 = createSpin(wheel2Item, types);
+            const interval3 = createSpin(wheel3Item, verbs);
+
+            // Stop spinning after 1.5 seconds and select the final result
+            setTimeout(() => {
+                // Stop the spinning animation
+                clearInterval(interval1);
+                clearInterval(interval2);
+                clearInterval(interval3);
+
+                // Select and display the final results
+                wheel1Item.textContent = subjects[Math.floor(Math.random() * subjects.length)];
+                wheel2Item.textContent = types[Math.floor(Math.random() * types.length)];
+                wheel3Item.textContent = verbs[Math.floor(Math.random() * verbs.length)];
+
+                // Re-enable the spin button
+                spinBtn.disabled = false;
+                spinBtn.textContent = 'Spin';
+                spinBtn.classList.remove('bg-gray-500', 'cursor-not-allowed');
+                spinBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+
+            }, spinDuration);
+        }
+
+        // --- Assign click event to the spin button ---
+        spinBtn.addEventListener('click', spin);
+    </script>
+
+</body>
+</html>
